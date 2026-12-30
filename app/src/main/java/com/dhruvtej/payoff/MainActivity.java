@@ -1826,11 +1826,20 @@ public class MainActivity extends AppCompatActivity {
     }
 
     void makeCallToNumber(String number){
+        if (chosenSIM == -1) {
+            checkSIMs(true);
+            return;
+        }
         TelecomManager telecomManager = (TelecomManager) getSystemService(Context.TELECOM_SERVICE);
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
             List<PhoneAccountHandle> handles = telecomManager.getCallCapablePhoneAccounts();
+            if (handles == null || handles.isEmpty()) {
+                showToast("No active SIM available to make this call.", Toast.LENGTH_SHORT);
+                return;
+            }
+            int safeIndex = (chosenSIM >= 0 && chosenSIM < handles.size()) ? chosenSIM : 0;
             String encodedNumber = Uri.encode(number);
-            PhoneAccountHandle selectedHandle = handles.get(chosenSIM);
+            PhoneAccountHandle selectedHandle = handles.get(safeIndex);
             Uri uri = Uri.parse("tel:" + encodedNumber);
 
             Intent intent = new Intent(Intent.ACTION_CALL, uri);
