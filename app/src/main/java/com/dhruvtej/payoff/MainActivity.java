@@ -1122,9 +1122,8 @@ public class MainActivity extends AppCompatActivity {
             if (history != null) {
 
                 // 2. Loop through each record one-by-one
+                View lastDivider = null;
                 for (Map<String, Object> record : history) {
-                    StringBuilder stringBuilder = new StringBuilder();
-
                     String upiID = String.valueOf(record.get("upi_id"));
                     String payeeName = String.valueOf(record.get("payee_name"));
                     String status = String.valueOf(record.get("status"));
@@ -1132,43 +1131,33 @@ public class MainActivity extends AppCompatActivity {
                     String time = String.valueOf(record.get("time"));
                     String refID = String.valueOf(record.get("ref_id"));
 
-                    TextView transaction = new TextView(this);
-                    transaction.setPadding(0, 5, 0, 5);
-
-                    if(!firstEntry){
-                        stringBuilder.append("\n");
-                    } else {
-                        firstEntry = false;
-                    }
-
                     if(upiID.isEmpty())
                         continue;
 
-                    if(upiID.contains("@")) {
-                        String payeeUPIIdText = "Payee UPI ID: <font face='sans-serif-medium'>" + upiID + "</font>";
-                        stringBuilder.append(Html.fromHtml(payeeUPIIdText, Html.FROM_HTML_MODE_LEGACY)).append("\n");
-                    } else {
-                        String payeeUPIIdText = "Payee Number: <b>" + upiID + "</b>";
-                        stringBuilder.append(Html.fromHtml(payeeUPIIdText, Html.FROM_HTML_MODE_LEGACY)).append("\n");
-                    }
-                    stringBuilder.append("Payee Name: ").append(payeeName).append("\n");
-                    stringBuilder.append("Amount: ₹").append(amount).append("\n");
-                    if(!time.isEmpty()){
-                        stringBuilder.append("Time: ").append(time).append("\n");
-                    } else {
-                        stringBuilder.append("Time: ").append("---").append("\n");
-                    }
-                    if(!refID.isEmpty())
-                        stringBuilder.append("Reference ID: ").append(refID).append("\n");
-                    if(status.equals("true"))
-                        stringBuilder.append("Status: ").append("Paid").append("\n");
-                    else
-                        stringBuilder.append("Status: ").append("Failed").append("\n");
-                    //stringBuilder.append("\n\n");
+                    boolean isPaid = Boolean.parseBoolean(status);
+                    View itemView = getLayoutInflater().inflate(R.layout.transaction_history_item, historyContainer, false);
 
-                    transaction.setText(stringBuilder.toString());
-                    transaction.setClickable(true);
-                    transaction.setOnClickListener(new View.OnClickListener() {
+                    ImageView statusIcon = itemView.findViewById(R.id.history_item_icon);
+                    TextView labelView = itemView.findViewById(R.id.history_item_label);
+                    TextView titleView = itemView.findViewById(R.id.history_item_title);
+                    TextView timeView = itemView.findViewById(R.id.history_item_time);
+                    TextView amountView = itemView.findViewById(R.id.history_item_amount);
+                    TextView statusView = itemView.findViewById(R.id.history_item_status);
+                    View row = itemView.findViewById(R.id.history_item_row);
+                    lastDivider = itemView.findViewById(R.id.history_item_divider);
+
+                    statusIcon.setImageResource(isPaid ? R.drawable.checkmark_256 : R.drawable.x_mark_256);
+                    labelView.setText(isPaid ? "Paid to" : "Failed payment to");
+
+                    String displayName = (payeeName != null && !payeeName.trim().isEmpty() && !"null".equalsIgnoreCase(payeeName) && !"NULL".equals(payeeName))
+                            ? payeeName : upiID;
+                    titleView.setText(displayName);
+
+                    timeView.setText(!time.isEmpty() ? time : "---");
+                    amountView.setText("₹" + amount);
+                    statusView.setText(isPaid ? "Paid" : "Failed");
+
+                    row.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
                             if(Boolean.parseBoolean(status))
@@ -1177,13 +1166,11 @@ public class MainActivity extends AppCompatActivity {
                                 showDialog("", "This payment wasn't detected as completed. If in doubt, please check any SMS received for confirmation.", "");
                         }
                     });
-                    historyContainer.addView(transaction);
+                    historyContainer.addView(itemView);
+                }
 
-                    View divider = new View(this);
-                    divider.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 2)); // 2px tall
-                    divider.setBackgroundColor(Color.LTGRAY);
-                    divider.setPadding(0, 50, 0, 50);
-                    historyContainer.addView(divider);
+                if (lastDivider != null) {
+                    lastDivider.setVisibility(View.GONE);
                 }
 
                 // 4. Update the TextView
