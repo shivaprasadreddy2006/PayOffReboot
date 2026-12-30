@@ -363,7 +363,7 @@ public class MainActivity extends AppCompatActivity {
                ussd.sendUSSDCommand("*99#");*/
             } else if(upiIDTextField.getText().toString().isEmpty()){
                 if(ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)==PackageManager.PERMISSION_DENIED){
-                    ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CALL_PHONE}, 105);
+                    ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_CONTACTS}, 105);
                 } else {
                     contactPickerLauncher.launch(new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI));
                 }
@@ -1173,7 +1173,7 @@ public class MainActivity extends AppCompatActivity {
 
         if(dialogBeingShown){
             dialog.dismiss();
-            dialogBeingShown = true;
+            dialogBeingShown = false;
         }
 
         View dialogBox = getLayoutInflater().inflate(R.layout.user_qr_code, null);
@@ -1365,9 +1365,6 @@ public class MainActivity extends AppCompatActivity {
             });
         }
         AlertDialog dialog = builder.create();
-        dialog.show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(getResources().getColor(R.color.white));
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(getResources().getColor(R.color.white));
         if(type.contains("WARNING")){
             builder.setPositiveButton("I UNDERSTAND", new DialogInterface.OnClickListener() {
                 @Override
@@ -1377,6 +1374,10 @@ public class MainActivity extends AppCompatActivity {
             });
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(getResources().getColor(R.color.red));
         }
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(getResources().getColor(R.color.white));
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(getResources().getColor(R.color.white));
+
     }
 
     private boolean initCamera() {
@@ -1797,7 +1798,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 if(s.length() > 6 && textBoxIsPassword){
-                    textBox.setText(textBox.getText().toString().substring(0,5));
+                    textBox.setText(textBox.getText().toString().substring(0,6));
                 }
             }
         });

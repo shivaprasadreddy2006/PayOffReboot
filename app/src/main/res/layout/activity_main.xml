@@ -57,7 +57,7 @@
             android:layout_width="270dp"
             android:layout_height="50dp"
             android:layout_marginLeft="5dp"
-            android:hint="Mobile Number / UPI ID"
+            android:hint="Scan QR or Enter UPI ID"
             android:inputType="text"
             android:textAlignment="center"
             android:textColorHint="#CCCCCC" />
