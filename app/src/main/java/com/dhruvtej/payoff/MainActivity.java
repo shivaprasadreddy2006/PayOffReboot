@@ -35,7 +35,9 @@ import android.telecom.PhoneAccountHandle;
 import android.telecom.TelecomManager;
 import android.telephony.CellInfo;
 import android.telephony.CellInfoLte;
+import android.telephony.CellInfoNr;
 import android.telephony.CellSignalStrengthLte;
+import android.telephony.CellSignalStrengthNr;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
@@ -1204,23 +1206,45 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onCellInfo(@NonNull List<CellInfo> cellInfo) {
                         for(CellInfo info : cellInfo){
-                            if (info instanceof CellInfoLte && info.isRegistered()) {
-                                CellSignalStrengthLte lte = ((CellInfoLte) info).getCellSignalStrength();
-                                int rsrp = lte.getRsrp();
-                                int rsrq = lte.getRsrq();
-                                int rssi = lte.getRssi();
-                                int snr = lte.getRssnr();
+                            if (!info.isRegistered()) {
+                                continue;
+                            }
+                            if (info instanceof CellInfoLte || info instanceof CellInfoNr) {
+                                int rsrp;
+                                int rsrq;
+                                String networkType;
 
-                                if((rsrq>=-14 && rsrp>=-98) || useOnlyLTE){
+                                if (info instanceof CellInfoLte) {
+                                    CellSignalStrengthLte lte = ((CellInfoLte) info).getCellSignalStrength();
+                                    rsrp = lte.getRsrp();
+                                    rsrq = lte.getRsrq();
+                                    networkType = "LTE";
+                                } else {
+                                    CellSignalStrengthNr nr = (CellSignalStrengthNr) ((CellInfoNr) info).getCellSignalStrength();
+                                    rsrp = nr.getSsRsrp();
+                                    rsrq = nr.getSsRsrq();
+                                    if (rsrp == CellInfo.UNAVAILABLE) {
+                                        rsrp = nr.getCsiRsrp();
+                                    }
+                                    if (rsrq == CellInfo.UNAVAILABLE) {
+                                        rsrq = nr.getCsiRsrq();
+                                    }
+                                    networkType = "5G NR";
+                                }
+
+                                boolean liveUsable = rsrp != CellInfo.UNAVAILABLE
+                                        && rsrq != CellInfo.UNAVAILABLE
+                                        && rsrq >= -14 && rsrp >= -98;
+
+                                if (liveUsable || useOnlyLTE) {
                                     lteHistory.addFirst(true);
                                 } else {
                                     lteHistory.addFirst(false);
                                 }
-                                if(lteHistory.size()>4){
+                                if (lteHistory.size() > 4) {
                                     lteHistory.removeLast();
                                 }
-                                signalDebugText.setText("Signal readings: \nRSRP: " + rsrp + " \nRSRQ: " + rsrq + "\nUsing LTE/5G: " + checkIfLteReliable() + "\nLive LTE/5G usable: " + (rsrq>=-14 && rsrp>=-98) + "\nReally paying: " + userSettings.getString("REALLY_PAY", "true"));
-                                //System.out.println("Signal readings: \nRSRP: " + rsrp + " \nRSRQ: " + rsrq + " \nSNR: " + snr + "\nRSSI: " + rssi + "\nUsing LTE/5G: " + reliableLTE);
+                                signalDebugText.setText("Signal readings (" + networkType + "): \nRSRP: " + rsrp + " \nRSRQ: " + rsrq + "\nUsing LTE/5G: " + checkIfLteReliable() + "\nLive LTE/5G usable: " + liveUsable + "\nReally paying: " + userSettings.getString("REALLY_PAY", "true"));
                             }
                         }
                     }
