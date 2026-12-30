@@ -38,7 +38,7 @@ public class USSDAccessibility extends AccessibilityService {
     String remark = "";
     String payeeName = "";
     String upiPIN = "";
-    boolean reallyPay = true, accessibilityEnabled = false;
+    boolean reallyPay = true;
     AccessibilityNodeInfo source;
     ProgressBar progressBar;
     TextView forceStopText;
@@ -59,11 +59,7 @@ public class USSDAccessibility extends AccessibilityService {
 
         readSharedPreferences();
 
-        ValuePassHelper.sharedValue.observeForever(newValue -> {
-            accessibilityEnabled = Boolean.parseBoolean(newValue);
-        });
-
-        if(!accessibilityEnabled){
+        if(!ValuePassHelper.accessibilityEnabled){
             Log.d("Accessibility", "Accessibility event occurred, but ignored");
             return;
         }

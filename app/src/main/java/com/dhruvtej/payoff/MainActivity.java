@@ -675,7 +675,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     void broadcastAccessibility(boolean status){
-        ValuePassHelper.sharedValue.postValue(String.valueOf(status));
+        ValuePassHelper.accessibilityEnabled = status;
         System.out.println("Set accessibility service enabled to: " + status);
     }
 
