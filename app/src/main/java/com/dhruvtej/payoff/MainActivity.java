@@ -241,7 +241,7 @@ public class MainActivity extends AppCompatActivity {
 
         //checkForAllPermissions();
 
-        checkForQRScan = new CountDownTimer(1, 1) {
+        checkForQRScan = new CountDownTimer(200, 200) {
             @Override
             public void onFinish() {
                 upiIDReadFromQR = "";
@@ -1896,7 +1896,7 @@ public class MainActivity extends AppCompatActivity {
         if(checkForFinish!=null){
             checkForFinish.cancel();
         }
-        checkForFinish = new CountDownTimer(5, 1){
+        checkForFinish = new CountDownTimer(150, 150){
             public void onTick(long millisUntilFinished){
 
             }
@@ -2372,6 +2372,16 @@ public class MainActivity extends AppCompatActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         System.out.println("App brought to foreground.");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (checkForQRScan != null) checkForQRScan.cancel();
+        if (checkForFinish != null) checkForFinish.cancel();
+        if (forceUPIID != null) forceUPIID.cancel();
+        if (signalCheck != null) signalCheck.cancel();
+        if (paymentStartTimeout != null) paymentStartTimeout.cancel();
     }
 }
 
