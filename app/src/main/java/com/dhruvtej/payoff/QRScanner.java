@@ -2,6 +2,7 @@ package com.dhruvtej.payoff;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.Uri;
 
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageProxy;
@@ -34,11 +35,31 @@ public class QRScanner implements ImageAnalysis.Analyzer {
                             if (rawValue != null) {
                                 android.util.Log.d("QR_SCANNER", "QR Found: " + rawValue);
                                 curTransactionDetails = ValuePassHelper.getEncryptedTransactionPrefs(context);
-                                if(rawValue.startsWith("upi://pay?pa=")) {
-                                    StringTokenizer st = new StringTokenizer(rawValue, "&");
-                                    curTransactionDetails.edit().putString("UPI_ID", st.nextToken().substring(13)).apply();
-                                    while(st.hasMoreElements()){
-                                        registerQRInfo(st.nextToken());
+                                if(rawValue.startsWith("upi://") || rawValue.startsWith("UPI://")) {
+                                    Uri uri = Uri.parse(rawValue);
+                                    String pa = uri.getQueryParameter("pa");
+                                    if ("upi".equalsIgnoreCase(uri.getScheme()) && "pay".equalsIgnoreCase(uri.getHost()) && pa != null && !pa.isBlank()) {
+                                        SharedPreferences.Editor editor = curTransactionDetails.edit();
+                                        editor.putString("UPI_ID", pa);
+                                        String pn = uri.getQueryParameter("pn");
+                                        String am = uri.getQueryParameter("am");
+                                        String tn = uri.getQueryParameter("tn");
+                                        if (pn != null) {
+                                            editor.putString("PAYEE_NAME", pn);
+                                            System.out.println("Detected payee name as: " + pn);
+                                        }
+                                        if (am != null) {
+                                            editor.putString("AMOUNT", am);
+                                            System.out.println("Detected amount as: " + am);
+                                        }
+                                        if (tn != null) {
+                                            editor.putString("REMARK", tn);
+                                            System.out.println("Detected remark as: " + tn);
+                                        }
+                                        editor.apply();
+                                    } else {
+                                        System.out.println("The QR is not a valid UPI QR. The contents say: " + rawValue);
+                                        curTransactionDetails.edit().putString("TRANSACTION_FINISH", "-9").apply();
                                     }
                                 } else {
                                     System.out.println("The QR is not a UPI QR. The contents say: " + rawValue);

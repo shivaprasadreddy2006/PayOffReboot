@@ -1363,20 +1363,25 @@ public class MainActivity extends AppCompatActivity {
                     dialog.dismiss();
                 }
             });
-        }
-        AlertDialog dialog = builder.create();
-        if(type.contains("WARNING")){
+        } else if(type.contains("WARNING")){
             builder.setPositiveButton("I UNDERSTAND", new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
                     dialog.dismiss();
                 }
             });
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(getResources().getColor(R.color.red));
         }
+        AlertDialog dialog = builder.create();
         dialog.show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(getResources().getColor(R.color.white));
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(getResources().getColor(R.color.white));
+        Button positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        Button negativeButton = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        if(positiveButton != null){
+            int positiveColor = type.contains("WARNING") ? R.color.red : R.color.white;
+            positiveButton.setTextColor(getResources().getColor(positiveColor));
+        }
+        if(negativeButton != null){
+            negativeButton.setTextColor(getResources().getColor(R.color.white));
+        }
 
     }
 
