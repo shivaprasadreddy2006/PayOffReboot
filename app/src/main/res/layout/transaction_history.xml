@@ -7,48 +7,45 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="15dp"
-        android:background="@drawable/bg_history_dialog"
+        android:background="@drawable/rounded_corners_window"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="24dp">
 
     <TextView
         android:id="@+id/text4"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="start"
-        android:fontFamily="sans-serif-medium"
+        android:fontFamily="sans-serif-light"
+        android:paddingLeft="5dp"
         android:text="History"
         android:textAlignment="textStart"
-        android:textColor="@color/white"
-        android:textSize="26sp"
-        android:textStyle="bold" />
+        android:textColor="@color/grey"
+        android:textSize="28sp" />
 
     <Space
         android:layout_width="match_parent"
-        android:layout_height="12dp" />
+        android:layout_height="20dp" />
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:overScrollMode="ifContentScrolls"
-        android:scrollbars="none">
+        android:layout_height="match_parent"
+        android:layout_weight="1">
 
         <LinearLayout
             android:id="@+id/history_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical" >
 
             <TextView
                 android:id="@+id/history_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:backgroundTint="@color/grey"
+                android:backgroundTintMode="add"
                 android:fontFamily="sans-serif"
-                android:paddingVertical="16dp"
-                android:text="Couldn't get history."
-                android:textAlignment="center"
-                android:textColor="#8E8E93" />
+                android:text="Couldn't get history." />
         </LinearLayout>
     </ScrollView>
 
@@ -56,12 +53,10 @@
         android:id="@+id/textView4"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="20dp"
         android:fontFamily="sans-serif-light"
         android:text="Go back to close"
         android:textAlignment="center"
-        android:textColor="#8E8E93"
-        android:textSize="12sp"
         android:textStyle="italic" />
 
 
