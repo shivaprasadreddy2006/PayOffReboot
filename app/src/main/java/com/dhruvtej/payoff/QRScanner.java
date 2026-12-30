@@ -33,7 +33,7 @@ public class QRScanner implements ImageAnalysis.Analyzer {
                             String rawValue = barcode.getRawValue();
                             if (rawValue != null) {
                                 android.util.Log.d("QR_SCANNER", "QR Found: " + rawValue);
-                                curTransactionDetails = context.getSharedPreferences("TRANSACTION_DATA", Context.MODE_PRIVATE);
+                                curTransactionDetails = ValuePassHelper.getEncryptedTransactionPrefs(context);
                                 if(rawValue.startsWith("upi://pay?pa=")) {
                                     StringTokenizer st = new StringTokenizer(rawValue, "&");
                                     curTransactionDetails.edit().putString("UPI_ID", st.nextToken().substring(13)).apply();

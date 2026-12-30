@@ -161,7 +161,7 @@ public class USSDAccessibility extends AccessibilityService {
 
     void readSharedPreferences(){
         userSettings = getSharedPreferences("USER_SETTINGS", MODE_PRIVATE);
-        curTransactionDetails = getSharedPreferences("TRANSACTION_DATA", MODE_PRIVATE);
+        curTransactionDetails = ValuePassHelper.getEncryptedTransactionPrefs(this);
         upiID = curTransactionDetails.getString("UPI_ID", "");
         amount = curTransactionDetails.getString("AMOUNT", "");
         remark = curTransactionDetails.getString("REMARK", "");
@@ -226,7 +226,7 @@ public class USSDAccessibility extends AccessibilityService {
         } else if(curScreenText.contains("[Last 6 digits of debit card] [Expiry Date MMYY]")){
             readSharedPreferences();
             String lastSixDigits = curTransactionDetails.getString("CARD_SIX_DIGITS", "0"), expiry = curTransactionDetails.getString("CARD_EXPIRY", "0");
-            System.out.println("Card details read from memory. The last six digits: " + lastSixDigits + "\nExpiry: " + expiry);
+            System.out.println("Card details read from memory.");
             nextStep = "CHECK_IF_REGISTERED";
             enterTextInField(lastSixDigits + " " + expiry, rootNode, 1);
             pressButton("Send", rootNode, 2);
@@ -440,7 +440,7 @@ public class USSDAccessibility extends AccessibilityService {
     private void enterTextInField(String text, AccessibilityNodeInfo rootNode, long delayTime) {
         AccessibilityNodeInfo inputField = findNodeByClass(rootNode, "android.widget.EditText");
         if (inputField != null) {
-            System.out.println("Found the text field! Typing '" + text + "'...");
+            System.out.println("Found the text field! Typing input...");
             Bundle arguments = new Bundle();
             new Handler(Looper.getMainLooper()).postDelayed(() -> {
                 arguments.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);

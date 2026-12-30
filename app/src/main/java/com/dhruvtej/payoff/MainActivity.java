@@ -203,7 +203,7 @@ public class MainActivity extends AppCompatActivity {
 
         lteHistory.clear();
 
-        curTransactionDetails = getSharedPreferences("TRANSACTION_DATA", MODE_PRIVATE);
+        curTransactionDetails = ValuePassHelper.getEncryptedTransactionPrefs(this);
         userSettings = getSharedPreferences("USER_SETTINGS", MODE_PRIVATE);
         curTransactionDetails.edit().clear().apply();
         //userSettings.edit().putString("ACCESSIBILITY_ACTIVE", "1").apply();
@@ -368,7 +368,7 @@ public class MainActivity extends AppCompatActivity {
                     .apply();*/
                 if (!upiIDReadFromQR.isEmpty())
                     upiID = upiIDReadFromQR;
-                System.out.println("Saved the information as following: \nUPI ID: " + upiID + "\nAmount: " + amount + "\nUPI PIN: " + upiPIN);
+                System.out.println("Saved the information as following: \nUPI ID: " + upiID + "\nAmount: " + amount + "\nUPI PIN: [REDACTED]");
                 checkForQRScan.cancel();
                 showNewDialog("AMOUNT", false);
             /*if(isAccessibilityServiceEnabled())
