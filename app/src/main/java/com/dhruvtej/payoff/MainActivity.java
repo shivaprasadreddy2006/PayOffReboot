@@ -81,8 +81,6 @@ import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageProxy;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
-import androidx.camera.view.CameraController;
-import androidx.camera.view.LifecycleCameraController;
 import androidx.camera.view.PreviewView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -160,7 +158,6 @@ public class MainActivity extends AppCompatActivity {
     Spinner spinner;
     TelephonyManager telephonyManager;
     ImageAnalysis imageAnalysis;
-    LifecycleCameraController cameraController;
     CameraSelector cameraSelector;
     Preview preview;
     boolean useOnlyLTE = false, showingStats = false, torchOn = false, triggeredByContactsIntent = false, biometricPINenabled = false, dualSIM = false, cameraActive = false;
@@ -1395,12 +1392,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean initCamera() {
-        cameraController = new LifecycleCameraController(this);
-        cameraController.bindToLifecycle(this);
-        cameraView.setController(cameraController);
-        if(cameraController!=null && cameraController.getCameraInfo()!=null){
-            return true;
-        }
         checkForAllPermissions();
 
         ListenableFuture<ProcessCameraProvider> cameraProviderFuture =
@@ -1425,7 +1416,6 @@ public class MainActivity extends AppCompatActivity {
                 // Unbind use cases before rebinding
                 cameraProvider.unbindAll();
 
-                cameraProvider.bindToLifecycle(this, cameraSelector, preview, imageAnalysis);
                 camera = cameraProvider.bindToLifecycle(this, cameraSelector, preview, imageAnalysis);
             } catch (Exception e) {
                 e.printStackTrace();
@@ -1437,7 +1427,7 @@ public class MainActivity extends AppCompatActivity {
     private void startCamera() {
 
         if(cameraProvider!=null && preview != null) {
-            cameraProvider.bindToLifecycle(this, cameraSelector, preview, imageAnalysis);
+            cameraProvider.unbindAll();
             camera = cameraProvider.bindToLifecycle(this, cameraSelector, preview, imageAnalysis);
         }
 
