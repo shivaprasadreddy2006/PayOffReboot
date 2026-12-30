@@ -1553,10 +1553,12 @@ public class MainActivity extends AppCompatActivity {
             firstBigText.setText(displayAmountWithSymbol);
             firstSmallText.setText("Paying");
             if(curTransactionDetails.getString("PAYEE_NAME", "").isEmpty()) {
-                if(curTransactionDetails.getString("UPI_ID", "").contains("@upi"))
-                    secondBigText.setText(curTransactionDetails.getString("UPI_ID", "NULL").substring(0, 10));
+                String currentUpiID = curTransactionDetails.getString("UPI_ID", "NULL");
+                int atUpiIndex = currentUpiID.indexOf("@upi");
+                if(atUpiIndex > 0)
+                    secondBigText.setText(currentUpiID.substring(0, atUpiIndex));
                 else
-                    secondBigText.setText(curTransactionDetails.getString("UPI_ID", "NULL"));
+                    secondBigText.setText(currentUpiID);
             } else
                 secondBigText.setText(curTransactionDetails.getString("PAYEE_NAME", "NULL"));
             secondBigText.setTextSize(22);
