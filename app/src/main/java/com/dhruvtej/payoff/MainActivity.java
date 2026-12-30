@@ -337,15 +337,6 @@ public class MainActivity extends AppCompatActivity {
             biometricPINenabled = true;
         }
 
-        contactPickerLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                result -> {
-                    if (result.getResultCode() == Activity.RESULT_OK && result.getData()!=null) {
-                        handleContactResult(result.getData().getData());
-                    }
-                }
-        );
-
         valuePassHelper = (ValuePassHelper) getApplicationContext();
 
         ussdSendButton.setOnClickListener(v -> {
@@ -1046,6 +1037,9 @@ public class MainActivity extends AppCompatActivity {
             try(FileReader reader = new FileReader(transactionHistory)){
                 Type type = new TypeToken<ArrayList<Map<String, Object>>>(){}.getType();
                 historyList = gson.fromJson(reader, type);
+                if(historyList == null){
+                    historyList = new ArrayList<>();
+                }
             } catch (IOException e){
                 historyList = new ArrayList<>();
             }
@@ -1071,14 +1065,8 @@ public class MainActivity extends AppCompatActivity {
         currentTransaction.put("time", format.format(date));
 
         historyList.add(0, currentTransaction);
-        if(historyList.size()>=20){
-            Iterator<Map<String, Object>> iterator = historyList.iterator();
-                for(int i=0; i<=historyList.size()-1; i++){
-                    //System.out.print("i: " + i);
-                    if(i>=20)
-                        historyList.remove(i);
-                    //System.out.print("\n");
-                }
+        while(historyList.size() > 20){
+            historyList.remove(historyList.size() - 1);
         }
 
         try(FileWriter writer = new FileWriter(transactionHistory)){
