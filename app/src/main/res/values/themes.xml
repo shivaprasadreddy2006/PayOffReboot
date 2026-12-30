@@ -15,13 +15,6 @@
 
     <style name="Widget.App.Button" parent="Widget.Material3.Button">
         <item name="cornerRadius">18dp</item>
-        <item name="backgroundTint">@color/frosted_surface</item>
-        <item name="strokeColor">@color/frosted_stroke</item>
-        <item name="strokeWidth">1dp</item>
-        <item name="rippleColor">@color/frosted_ripple</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="elevation">0dp</item>
-        <item name="android:stateListAnimator">@null</item>
     </style>
 
     <style name="Widget.App.RadioButton" parent="Widget.Material3.CompoundButton.RadioButton">
